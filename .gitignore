@@ -276,6 +276,9 @@ firebase-debug.*.log
 # Local development
 .local
 
+# Pnpm store
+.pnpm-store/
+
 # Build artifacts
 build/
 dist/

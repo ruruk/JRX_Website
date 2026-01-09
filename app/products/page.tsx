@@ -1,17 +1,53 @@
 "use client";
 
 import { useState } from "react";
-import { SlidersHorizontal, ChevronDown, X } from "lucide-react";
+import {
+  SlidersHorizontal,
+  ChevronDown,
+  X,
+  Search,
+  Grid2X2,
+  Package,
+  Layers,
+  Shield,
+  FileText,
+  Printer,
+  Hand,
+  Cpu,
+  Flame,
+  Sparkles,
+  TrendingUp,
+  Rocket,
+} from "lucide-react";
 import { ProductCard, type Product } from "@/components/product-card";
 
 // SEO optimized products page with comprehensive metadata and structured data;
 
 const categories = [
-  { id: "all", name: "All Products", count: 48 },
-  { id: "pla", name: "PLA Prints", count: 18 },
-  { id: "petg", name: "PETG Prints", count: 12 },
-  { id: "abs", name: "ABS Prints", count: 8 },
-  { id: "design-files", name: "Design Files", count: 10 },
+  { id: "all", name: "All Products", count: 48, icon: Grid2X2 },
+  { id: "pla", name: "PLA Prints", count: 18, icon: Package },
+  { id: "petg", name: "PETG Prints", count: 12, icon: Layers },
+  { id: "abs", name: "ABS Prints", count: 8, icon: Shield },
+  { id: "design-files", name: "Design Files", count: 10, icon: FileText },
+];
+
+const productTypes = [
+  { id: "3d-print", label: "3D Printed", icon: Printer },
+  { id: "stl-file", label: "STL Files", icon: FileText },
+  { id: "handcrafted", label: "Handcrafted", icon: Hand },
+  { id: "electronic", label: "Electronics", icon: Cpu },
+];
+
+const quickFilters = [
+  {
+    id: "bestseller",
+    label: "Bestsellers",
+    icon: TrendingUp,
+    badge: "BESTSELLER",
+  },
+  { id: "new", label: "New Arrivals", icon: Sparkles, badge: "NEW" },
+  { id: "hot", label: "Hot Drops", icon: Flame, badge: "HOT" },
+  { id: "trending", label: "Trending", icon: Rocket, badge: "TRENDING" },
 ];
 
 const products: Product[] = [
@@ -151,10 +187,12 @@ export default function ProductsPage() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [searchQuery, setSearchQuery] = useState("");
-  const [isFilterOpen, setIsFilterOpen] = useState(true);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [sortBy, setSortBy] = useState("featured");
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 500]);
+  const maxPrice = 500;
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, maxPrice]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [selectedBadges, setSelectedBadges] = useState<string[]>([]);
 
   const filteredProducts = products.filter((product) => {
     const matchesCategory =
@@ -164,10 +202,19 @@ export default function ProductsPage() {
       .includes(searchQuery.toLowerCase());
     const matchesType =
       selectedTypes.length === 0 || selectedTypes.includes(product.type);
+    const matchesBadge =
+      selectedBadges.length === 0 ||
+      (product.badge && selectedBadges.includes(product.badge));
     const matchesPriceRange =
       Number.parseInt(product.price.replace(/\D/g, "")) >= priceRange[0] &&
       Number.parseInt(product.price.replace(/\D/g, "")) <= priceRange[1];
-    return matchesCategory && matchesSearch && matchesType && matchesPriceRange;
+    return (
+      matchesCategory &&
+      matchesSearch &&
+      matchesType &&
+      matchesBadge &&
+      matchesPriceRange
+    );
   });
 
   const sortedProducts = [...filteredProducts].sort((a, b) => {
@@ -195,8 +242,23 @@ export default function ProductsPage() {
     );
   };
 
+  const toggleBadge = (badge: string) => {
+    setSelectedBadges((prev) =>
+      prev.includes(badge)
+        ? prev.filter((item) => item !== badge)
+        : [...prev, badge]
+    );
+  };
+
+  const activeFilters =
+    (selectedCategory !== "all" ? 1 : 0) +
+    (selectedTypes.length > 0 ? 1 : 0) +
+    (selectedBadges.length > 0 ? 1 : 0) +
+    (searchQuery.length > 0 ? 1 : 0) +
+    (priceRange[1] < maxPrice ? 1 : 0);
+
   return (
-    <div className="min-h-screen bg-background pt-10">
+    <div className="min-h-screen bg-background pt-6 sm:pt-10">
       {/* SEO structured data for products */}
       <script
         type="application/ld+json"
@@ -238,6 +300,41 @@ export default function ProductsPage() {
         }}
       />
 
+      <section className="container mx-auto px-4 sm:px-6 pb-6 sm:pb-8 pt-6">
+        <div className="rounded-3xl border-2 border-border bg-gradient-to-br from-background via-card to-primary/10 px-5 py-6 sm:px-8 sm:py-8">
+          <div className="flex flex-col gap-4 sm:gap-6">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs text-primary">
+                JRX Marketplace
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-muted-foreground">
+                {products.length} items
+              </span>
+            </div>
+            <div className="space-y-2">
+              <h1 className="font-pixel text-3xl sm:text-5xl text-foreground">
+                PRODUCTS
+              </h1>
+              <p className="font-mono text-sm sm:text-lg text-muted-foreground max-w-3xl">
+                Shop premium 3D prints, digital files, and custom electronics.
+                Built in Pretoria, shipped fast, and made to last.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 text-xs sm:text-sm font-mono text-muted-foreground">
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1">
+                Free shipping over R500
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1">
+                24-48h turnaround
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1">
+                Premium PLA, PETG, ABS
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {isFilterOpen && (
         <div
           className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden"
@@ -245,45 +342,62 @@ export default function ProductsPage() {
         />
       )}
 
-      <div className="sticky top-[104px] z-30 bg-background/95 backdrop-blur-sm border-y border-border">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
+      <div className="sticky top-[88px] sm:top-[104px] z-30 bg-background/95 backdrop-blur-sm border-y border-border">
+        <div className="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
-                onClick={() => setIsFilterOpen(!isFilterOpen)}
-                className="flex items-center gap-2 px-4 rounded-full border-2 border-primary text-primary hover:bg-primary hover:text-background transition-all font-pixel text-lg py-1"
+                onClick={() => setIsFilterOpen(true)}
+                className="lg:hidden flex items-center gap-2 px-3 sm:px-4 rounded-full border-2 border-primary text-primary hover:bg-primary hover:text-background transition-all font-pixel text-xs sm:text-lg py-1"
               >
                 <SlidersHorizontal className="h-4 w-4" />
-                {isFilterOpen ? "Hide Filters" : "Show Filters"}
+                Filters
               </button>
-              <p className="font-mono text-sm text-muted-foreground hidden md:block">
-                {sortedProducts.length} products
-              </p>
+              <div className="hidden md:flex items-center gap-3 font-mono text-xs sm:text-sm text-muted-foreground">
+                <span>{sortedProducts.length} products</span>
+                {activeFilters > 0 && (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-primary">
+                    {activeFilters} active filters
+                  </span>
+                )}
+              </div>
             </div>
-            <div className="relative">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="appearance-none px-4 py-2 pr-10 rounded-full border-2 border-border bg-card text-foreground font-pixel cursor-pointer hover:border-primary transition-all text-base"
-              >
-                <option value="featured">Featured</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="name">Name: A to Z</option>
-              </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+              <div className="relative w-full sm:w-64">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <input
+                  type="search"
+                  placeholder="Search products"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full rounded-full border-2 border-border bg-card pl-9 pr-4 py-2 text-sm font-mono text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-all"
+                />
+              </div>
+              <div className="relative flex-shrink-0">
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="appearance-none px-4 py-2 pr-10 rounded-full border-2 border-border bg-card text-foreground font-pixel cursor-pointer hover:border-primary transition-all text-xs sm:text-base"
+                >
+                  <option value="featured">Featured</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                  <option value="name">Name: A to Z</option>
+                </select>
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-8">
+      <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="flex gap-8">
           <aside
             className={`
               w-80 flex-shrink-0 bg-background
-              lg:sticky lg:top-[170px] lg:self-start lg:h-[calc(100vh-170px)] lg:overflow-y-auto
-              fixed top-0 left-0 h-full z-50 pt-[104px] px-6 overflow-y-auto lg:pt-0 lg:px-0 lg:border-r lg:border-border lg:pr-6
+              lg:sticky lg:top-[150px] lg:self-start lg:h-[calc(100vh-150px)] lg:overflow-y-auto
+              fixed top-0 left-0 h-full z-50 overflow-y-auto lg:pt-0 lg:px-0 lg:border-r lg:border-border lg:pr-6
               transition-transform duration-300 ease-out
               ${
                 isFilterOpen
@@ -292,143 +406,157 @@ export default function ProductsPage() {
               }
             `}
           >
-            <button
-              onClick={() => setIsFilterOpen(false)}
-              className="lg:hidden absolute top-6 right-6 p-2 rounded-full border-2 border-border hover:border-primary text-muted-foreground hover:text-primary transition-all mt-9"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <div className="space-y-6 pt-8 lg:pt-0 mt-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="font-pixel text-2xl text-foreground">FILTERS</h2>
-                <button
-                  onClick={() => {
-                    setSelectedCategory("all");
-                    setSelectedTypes([]);
-                    setPriceRange([0, 500]);
-                  }}
-                  className="font-mono text-sm text-primary hover:underline"
-                >
-                  Clear All
-                </button>
-              </div>
-
-              <div className="space-y-3">
-                <h3 className="font-pixel text-lg text-foreground mb-3">
-                  CATEGORY
-                </h3>
-                <div className="space-y-2">
-                  {categories.map((category) => {
-                    const isActive = selectedCategory === category.id;
-                    return (
-                      <button
-                        key={category.id}
-                        onClick={() => setSelectedCategory(category.id)}
-                        className={`w-full text-left px-4 py-2 rounded-lg border-2 font-mono text-sm transition-all ${
-                          isActive
-                            ? "bg-primary/10 border-primary text-primary"
-                            : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span>{category.name}</span>
-                          <span className="text-xs">{category.count}</span>
-                        </div>
-                      </button>
-                    );
-                  })}
+            <div className="flex h-full flex-col">
+              <div className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur px-6 py-4 lg:px-0 lg:py-0 lg:pb-4 lg:border-none">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-pixel text-2xl text-foreground">
+                    Filters
+                  </h2>
+                  <button
+                    onClick={() => setIsFilterOpen(false)}
+                    className="lg:hidden p-2 rounded-full border-2 border-border hover:border-primary text-muted-foreground hover:text-primary transition-all"
+                    aria-label="Close filters"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => {
+                      setSelectedCategory("all");
+                      setSelectedTypes([]);
+                      setSelectedBadges([]);
+                      setPriceRange([0, maxPrice]);
+                      setSearchQuery("");
+                    }}
+                    className="font-mono text-xs text-primary hover:underline"
+                  >
+                    Clear All
+                  </button>
+                  {activeFilters > 0 && (
+                    <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-1 text-xs font-mono text-primary">
+                      {activeFilters} active
+                    </span>
+                  )}
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <h3 className="font-pixel text-lg text-foreground mb-3">
-                  PRODUCT TYPE
-                </h3>
-                <div className="space-y-2">
-                  {[
-                    { id: "3d-print", label: "3D Printed", icon: "🖨️" },
-                    { id: "stl-file", label: "STL Files", icon: "📁" },
-                    { id: "handcrafted", label: "Handcrafted", icon: "✋" },
-                    { id: "electronic", label: "Electronics", icon: "⚡" },
-                  ].map((type) => {
-                    const isSelected = selectedTypes.includes(type.id);
-                    return (
-                      <button
-                        key={type.id}
-                        onClick={() => toggleType(type.id)}
-                        className={`w-full text-left px-4 py-2 rounded-lg border-2 font-mono text-sm transition-all ${
-                          isSelected
-                            ? "bg-secondary/10 border-secondary text-secondary"
-                            : "border-border text-muted-foreground hover:border-secondary/50 hover:text-foreground"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <span>{type.icon}</span>
-                          <span>{type.label}</span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <h3 className="font-pixel text-lg text-foreground mb-3">
-                  PRICE RANGE
-                </h3>
-                <div className="px-4 py-3 rounded-lg border-2 border-border bg-card/50">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="font-mono text-sm text-muted-foreground">
-                      R{priceRange[0]}
-                    </span>
-                    <span className="font-mono text-sm text-muted-foreground">
-                      R{priceRange[1]}
-                    </span>
+              <div className="flex-1 space-y-6 px-6 pb-6 pt-6 lg:px-0 lg:pb-0">
+                <div className="rounded-2xl border border-border bg-card/60 p-4">
+                  <h3 className="font-pixel text-lg text-foreground mb-3">
+                    Category
+                  </h3>
+                  <div className="space-y-2">
+                    {categories.map((category) => {
+                      const isActive = selectedCategory === category.id;
+                      const Icon = category.icon;
+                      return (
+                        <button
+                          key={category.id}
+                          onClick={() => setSelectedCategory(category.id)}
+                          className={`w-full text-left px-4 py-2 rounded-xl border-2 font-mono text-sm transition-all ${
+                            isActive
+                              ? "bg-primary/10 border-primary text-primary"
+                              : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="flex items-center gap-2">
+                              <Icon className="h-4 w-4" />
+                              {category.name}
+                            </span>
+                            <span className="text-xs">{category.count}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="500"
-                    value={priceRange[1]}
-                    onChange={(e) =>
-                      setPriceRange([0, Number.parseInt(e.target.value)])
-                    }
-                    className="w-full accent-primary"
-                  />
                 </div>
-              </div>
 
-              <div className="space-y-3">
-                <h3 className="font-pixel text-lg text-foreground mb-3">
-                  QUICK FILTERS
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {["BESTSELLER", "NEW", "HOT", "TRENDING"].map((badge) => (
-                    <button
-                      key={badge}
-                      className="px-3 py-1 rounded-full border-2 border-border text-muted-foreground hover:border-primary hover:text-primary font-pixel text-xs transition-all"
-                    >
-                      {badge}
-                    </button>
-                  ))}
+                <div className="rounded-2xl border border-border bg-card/60 p-4">
+                  <h3 className="font-pixel text-lg text-foreground mb-3">
+                    Product Type
+                  </h3>
+                  <div className="space-y-2">
+                    {productTypes.map((type) => {
+                      const isSelected = selectedTypes.includes(type.id);
+                      const Icon = type.icon;
+                      return (
+                        <button
+                          key={type.id}
+                          onClick={() => toggleType(type.id)}
+                          className={`w-full text-left px-4 py-2 rounded-xl border-2 font-mono text-sm transition-all ${
+                            isSelected
+                              ? "bg-secondary/10 border-secondary text-secondary"
+                              : "border-border text-muted-foreground hover:border-secondary/50 hover:text-foreground"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <Icon className="h-4 w-4" />
+                            <span>{type.label}</span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-border bg-card/60 p-4">
+                  <h3 className="font-pixel text-lg text-foreground mb-3">
+                    Price Range
+                  </h3>
+                  <div className="px-3 py-3 rounded-xl border border-border bg-background/60">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="font-mono text-sm text-muted-foreground">
+                        R{priceRange[0]}
+                      </span>
+                      <span className="font-mono text-sm text-muted-foreground">
+                        R{priceRange[1]}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max={maxPrice}
+                      value={priceRange[1]}
+                      onChange={(e) =>
+                        setPriceRange([0, Number.parseInt(e.target.value)])
+                      }
+                      className="w-full accent-primary"
+                    />
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-border bg-card/60 p-4">
+                  <h3 className="font-pixel text-lg text-foreground mb-3">
+                    Quick Filters
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {quickFilters.map((filter) => {
+                      const Icon = filter.icon;
+                      const isActive = selectedBadges.includes(filter.badge);
+                      return (
+                        <button
+                          key={filter.id}
+                          onClick={() => toggleBadge(filter.badge)}
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-full border-2 font-mono text-xs transition-all ${
+                            isActive
+                              ? "border-primary bg-primary/10 text-primary"
+                              : "border-border text-muted-foreground hover:border-primary hover:text-primary"
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          {filter.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
           </aside>
 
           <main className="flex-1 min-w-0">
-            <header className="mb-8">
-              <h1 className="font-pixel text-5xl md:text-6xl text-foreground mb-3">
-                PRODUCTS
-              </h1>
-              <p className="font-mono text-lg text-muted-foreground">
-                Browse our collection of 3D printed items and design files.
-                Professional quality products made with PLA, PETG, ABS, and TPU
-                materials.
-              </p>
-            </header>
-
             <section aria-label="Product catalog">
               <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                 {sortedProducts.map((product) => (

@@ -6,7 +6,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useAuth } from "@/context/auth-context"
-import { Mail, Lock, User, ArrowRight } from "lucide-react"
+import { Mail, Lock, User, ArrowRight, Chrome } from "lucide-react"
 
 export default function LoginPage() {
   const [isSignup, setIsSignup] = useState(false)
@@ -58,6 +58,20 @@ export default function LoginPage() {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
+              <button
+                type="button"
+                className="w-full py-3 rounded-lg border-2 border-border bg-background font-mono text-sm text-foreground hover:border-primary transition-colors flex items-center justify-center gap-2"
+              >
+                <Chrome className="h-5 w-5" />
+                {isSignup ? "Sign up with Google" : "Continue with Google"}
+              </button>
+
+              <div className="flex items-center gap-3">
+                <span className="h-px flex-1 bg-border" />
+                <span className="font-mono text-xs text-muted-foreground">or</span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+
               {isSignup && (
                 <div>
                   <label className="block font-mono text-sm text-foreground mb-2">Name</label>

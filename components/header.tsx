@@ -27,18 +27,18 @@ export const Header = () => {
 
   return (
     <>
-      <header className="sticky top-[40px] z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-6">
-          <div className="flex h-16 items-center justify-between">
+      <header className="sticky top-[32px] sm:top-[40px] z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="flex h-14 sm:h-16 items-center justify-between">
             {/* Logo */}
             <Link href="/" className="flex items-center space-x-2">
-              <span className="font-pixel text-2xl text-primary">JRX</span>
-              <span className="font-pixel text-2xl text-foreground">STUDIOS</span>
+              <span className="font-pixel text-xl sm:text-2xl text-primary">JRX</span>
+              <span className="font-pixel text-xl sm:text-2xl text-foreground">STUDIOS</span>
             </Link>
 
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center space-x-1">
-              <Link href="/" className="px-4 py-2 rounded-full text-sm font-mono hover:bg-muted transition-colors">
+              <Link href="/" className="px-3 py-2 rounded-full text-sm font-mono hover:bg-muted transition-colors">
                 Home
               </Link>
 
@@ -49,7 +49,7 @@ export const Header = () => {
               >
                 <Link
                   href="/products"
-                  className="px-4 py-2 rounded-full text-sm font-mono hover:bg-muted transition-colors flex items-center gap-1"
+                  className="px-3 py-2 rounded-full text-sm font-mono hover:bg-muted transition-colors flex items-center gap-1"
                 >
                   Products
                   <ChevronDown className="h-3 w-3" />
@@ -71,26 +71,26 @@ export const Header = () => {
               </div>
               <Link
                 href="/start-project"
-                className="px-4 py-2 rounded-full text-sm font-mono bg-primary/10 hover:bg-primary/20 text-primary transition-colors"
+                className="px-3 py-2 rounded-full text-sm font-mono bg-primary/10 hover:bg-primary/20 text-primary transition-colors"
               >
                 Start Project
               </Link>
               <Link
                 href="/filament-guide"
-                className="px-4 py-2 rounded-full text-sm font-mono hover:bg-muted transition-colors"
+                className="px-3 py-2 rounded-full text-sm font-mono hover:bg-muted transition-colors"
               >
                 Filament Guide
               </Link>
 
               <Link
                 href="/contact"
-                className="px-4 py-2 rounded-full text-sm font-mono hover:bg-muted transition-colors"
+                className="px-3 py-2 rounded-full text-sm font-mono hover:bg-muted transition-colors"
               >
                 Contact Us
               </Link>
             </nav>
 
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1 sm:space-x-2">
               {isAuthenticated ? (
                 <div
                   className="relative hidden md:block"

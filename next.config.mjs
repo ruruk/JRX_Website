@@ -78,8 +78,17 @@ const nextConfig = {
   },
   // Experimental features for better performance
   experimental: {
-    optimizeCss: true,
     optimizePackageImports: ["lucide-react"],
+  },
+  // Webpack configuration for native modules
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+      };
+    }
+    return config;
   },
   // Output configuration
   output: "standalone",
@@ -88,6 +97,7 @@ const nextConfig = {
   env: {
     SITE_URL: "https://jrxstudios.co.za",
     SITE_NAME: "JRX Studios",
+    CSS_TRANSFORMER_WASM: "1",
   },
 };
 

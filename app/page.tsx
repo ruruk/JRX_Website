@@ -62,7 +62,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
-      <main className="pt-10">
+      <main className="pt-6 sm:pt-10">
         {/* Hero Section with semantic structure */}
         <section aria-label="Hero section showcasing JRX Studios services">
           <HeroSection />

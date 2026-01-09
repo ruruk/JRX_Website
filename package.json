@@ -4,6 +4,7 @@
   "scripts": {
     "build": "next build",
     "dev": "next dev --turbopack",
+    "dev:webpack": "next dev",
     "lint": "next lint",
     "start": "next start"
   },
@@ -36,6 +37,9 @@
     "@radix-ui/react-toggle": "latest",
     "@radix-ui/react-toggle-group": "latest",
     "@radix-ui/react-tooltip": "latest",
+    "@stripe/stripe-js": "^8.6.1",
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.90.1",
     "basehub": "9.5.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -55,11 +59,13 @@
     "react-resizable-panels": "latest",
     "recharts": "latest",
     "sonner": "latest",
+    "stripe": "^20.1.2",
     "tailwind-merge": "^2.5.5",
     "tailwindcss": "^4.1.9",
     "tailwindcss-animate": "^1.0.7",
     "tw-animate-css": "latest",
-    "vaul": "latest"
+    "vaul": "latest",
+    "zod": "^4.3.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.14",
